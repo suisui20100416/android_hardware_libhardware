@@ -296,10 +296,12 @@ typedef struct hwc_layer_1 {
 
 #ifdef __LP64__
     /*
-     * For 64-bit mode, this struct is 120 bytes (and 8-byte aligned), and needs
-     * to be padded as such to maintain binary compatibility.
+     * CM_AGS_W09: 本机 7.0 vendor 的 hwcomposer.msm8937.so 以 hwc_layer_1
+     * 为 144 字节步进（QCOM 私有头扩大 reserved，字段偏移与 AOSP 相同）。
+     * AOSP 的 120 字节布局在多 layer 时与 blob 错位 24 字节/层，
+     * 导致 sdm::HWCDisplay::PrepareLayerParams 解引用垃圾 handle 崩溃。
      */
-    uint8_t reserved[120 - 112];
+    uint8_t reserved[144 - 112];
 #else
     /*
      * For 32-bit mode, this struct is 96 bytes, and needs to be padded as such
